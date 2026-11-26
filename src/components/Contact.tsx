@@ -1,0 +1,294 @@
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Copy,
+  Check,
+  ArrowUpRight,
+  Download,
+  Send,
+} from 'lucide-react';
+import { PROFILE } from '../data/portfolioData';
+import { MagneticWrapper } from './MagneticButton';
+
+export const Contact: React.FC = () => {
+  const shouldReduceMotion = useReducedMotion();
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const [name, setName] = useState('');
+  const [senderEmail, setSenderEmail] = useState('');
+  const [opportunityType, setOpportunityType] = useState('Software Developer Internship');
+  const [message, setMessage] = useState('');
+  const [formNotice, setFormNotice] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2400);
+    } catch {
+      setFormNotice(`Email: ${PROFILE.email}`);
+    }
+  };
+
+  const handleComposeMailto = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    setFormNotice(null);
+
+    if (!name.trim() || !senderEmail.trim() || !message.trim()) {
+      setFormError('Please fill in your name, email address, and message.');
+      return;
+    }
+
+    const subject = encodeURIComponent(`[Portfolio Inquiry] ${opportunityType} — ${name.trim()}`);
+    const body = encodeURIComponent(
+      `Hi Ankush,\n\nName: ${name.trim()}\nEmail: ${senderEmail.trim()}\nOpportunity: ${opportunityType}\n\n${message.trim()}`
+    );
+
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    setFormNotice('Opening your email client with the pre-filled inquiry.');
+  };
+
+  const handleCopyMessage = async () => {
+    setFormError(null);
+    if (!name.trim() || !message.trim()) {
+      setFormError('Enter your name and message first to copy the formatted note.');
+      return;
+    }
+    const formatted = `To: ${PROFILE.email}\nSubject: ${opportunityType} — ${name.trim()}\nFrom: ${name.trim()} (${senderEmail.trim() || 'No email provided'})\n\n${message.trim()}`;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      setFormNotice('Formatted message copied to clipboard. You can paste it into any email app.');
+    } catch {
+      setFormError('Clipboard access unavailable — please use the Direct Email button.');
+    }
+  };
+
+  return (
+    <section id="contact" className="bg-[#0E0E10] py-20 text-white lg:py-28">
+      <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Left Column: Headline & Direct Channels */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-col justify-between lg:col-span-6"
+          >
+            <div>
+              <div className="flex items-center gap-3 text-xs font-medium text-zinc-400">
+                <span className="font-mono text-[#FF5416]">06.</span>
+                <span>Get In Touch</span>
+              </div>
+
+              <h2
+                style={{ textWrap: 'balance' }}
+                className="mt-4 text-3xl font-bold leading-[1.08] tracking-tight text-white md:text-5xl"
+              >
+                Have an opportunity?{' '}
+                <span className="font-serif font-medium italic text-[#FF5416]">
+                  Let&apos;s build something great.
+                </span>
+              </h2>
+
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-zinc-300">
+                I am actively seeking a Software Developer Internship and open to web development
+                and UI/UX collaborations. Reach out directly via email or LinkedIn.
+              </p>
+
+              {/* Direct Contact Channels */}
+              <div className="mt-10 divide-y divide-zinc-800 border-y border-zinc-800">
+                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div className="flex items-center gap-3">
+                    <Mail className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      className="text-sm font-medium text-white hover:text-[#FF5416] transition-colors md:text-base"
+                    >
+                      {PROFILE.email}
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-zinc-500 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Copy Email</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between py-4">
+                  <div className="flex items-center gap-3">
+                    <Phone className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
+                    <a
+                      href="tel:+918779942203"
+                      className="font-mono text-sm font-medium text-white hover:text-[#FF5416] transition-colors tabular-nums"
+                    >
+                      {PROFILE.phone}
+                    </a>
+                  </div>
+                  <span className="text-xs text-zinc-400">Mobile</span>
+                </div>
+
+                <div className="flex items-center justify-between py-4">
+                  <div className="flex items-center gap-3">
+                    <MapPin className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
+                    <span className="text-sm font-medium text-zinc-200">{PROFILE.location}</span>
+                  </div>
+                  <span className="text-xs text-zinc-400">Location</span>
+                </div>
+              </div>
+            </div>
+
+            {/* External Profile & Resume Actions */}
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <MagneticWrapper>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF5416] px-6 py-3 text-sm font-semibold text-white hover:bg-[#E2440A] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>LinkedIn Profile</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </MagneticWrapper>
+
+              <a
+                href={PROFILE.resumeUrl}
+                download={PROFILE.resumeFilename}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-5 py-3 text-sm font-semibold text-white hover:border-zinc-500 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Download className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
+                <span>Download Resume</span>
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Right Column: Interactive Recruiter Message Composer */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-3xl border border-zinc-800 bg-[#151518] p-7 md:p-9 lg:col-span-6"
+          >
+            <h3 className="text-xl font-bold tracking-tight text-white">Send an Inquiry</h3>
+            <p className="mt-1.5 text-sm text-zinc-400">
+              Compose a message to open directly in your email client or copy formatted text.
+            </p>
+
+            <form onSubmit={handleComposeMailto} className="mt-6 space-y-5" noValidate>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className="block text-xs font-medium text-zinc-300">
+                    Your Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Recruiter or Hiring Manager"
+                    className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="contact-email" className="block text-xs font-medium text-zinc-300">
+                    Your Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="contact-role" className="block text-xs font-medium text-zinc-300">
+                  Opportunity Focus
+                </label>
+                <select
+                  id="contact-role"
+                  value={opportunityType}
+                  onChange={(e) => setOpportunityType(e.target.value)}
+                  className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white focus:border-[#FF5416] focus:outline-none"
+                >
+                  <option value="Software Developer Internship">Software Developer Internship</option>
+                  <option value="Web Development Role">Web Development Role</option>
+                  <option value="UI/UX Design Collaboration">UI/UX Design Collaboration</option>
+                  <option value="Project Code Walkthrough">Project Code Walkthrough</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" className="block text-xs font-medium text-zinc-300">
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share details about the role, team, or interview availability..."
+                  className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none"
+                />
+              </div>
+
+              {formError && (
+                <p role="alert" className="text-xs font-medium text-[#FF7A4D]">
+                  {formError}
+                </p>
+              )}
+
+              {formNotice && (
+                <p role="status" className="text-xs font-medium text-emerald-400">
+                  {formNotice}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF5416] px-6 py-3 text-sm font-semibold text-white hover:bg-[#E2440A] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  <span>Open Email App</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopyMessage}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-zinc-700 px-5 py-3 text-sm font-medium text-zinc-200 hover:border-zinc-500 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  <span>Copy Formatted Note</span>
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};
