@@ -36,7 +36,13 @@ export const Projects: React.FC = () => {
     <section id="projects" className="border-b border-zinc-900/10 bg-[#F8F8F6] py-20 lg:py-28">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
         {/* Section Heading */}
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col justify-between gap-6 md:flex-row md:items-end"
+        >
           <div className="max-w-2xl">
             <div className="flex items-center gap-3 text-xs font-medium text-zinc-500">
               <span className="font-mono text-[#FF5416]">03.</span>
@@ -57,7 +63,7 @@ export const Projects: React.FC = () => {
             Click any project to inspect the full architecture, role breakdown, key features, and
             live interactive simulation.
           </p>
-        </div>
+        </motion.div>
 
         {/* Asymmetrical Project Showcase Cards */}
         <div className="mt-12 space-y-10">
@@ -66,11 +72,16 @@ export const Projects: React.FC = () => {
             return (
               <motion.article
                 key={project.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="group grid grid-cols-1 items-stretch overflow-hidden rounded-3xl border border-zinc-900/12 bg-white transition-all duration-300 hover:border-zinc-900/30 hover:shadow-[0_24px_60px_-24px_rgba(14,14,16,0.14)] lg:grid-cols-12"
+                whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                transition={{
+                  duration: 0.5,
+                  delay: idx * 0.08,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group grid grid-cols-1 items-stretch overflow-hidden rounded-3xl border border-zinc-900/12 bg-white transition-all duration-300 hover:border-zinc-900/30 hover:shadow-[0_24px_60px_-24px_rgba(14,14,16,0.16)] lg:grid-cols-12"
               >
                 {/* Interactive Preview Pane */}
                 <div
@@ -87,7 +98,7 @@ export const Projects: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex-1">
+                  <div className="flex-1 transition-transform duration-300 group-hover:scale-[1.01]">
                     {project.id === 'qr-attendance' ? (
                       <QrAttendancePreview compact />
                     ) : (
@@ -141,14 +152,18 @@ export const Projects: React.FC = () => {
                   </div>
 
                   <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-900/10 pt-6">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                       onClick={() => openCaseStudy(project)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0E0E10] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#FF5416] transition-colors duration-200 whitespace-nowrap shrink-0"
+                      className="group/btn inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0E0E10] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#FF5416] transition-colors duration-200 whitespace-nowrap shrink-0"
                     >
                       <span>Open Case Study</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                      <ArrowUpRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </motion.button>
 
                     <span className="text-xs text-zinc-500">
                       Source walkthrough on request
@@ -212,113 +227,144 @@ export const Projects: React.FC = () => {
                 </button>
               </div>
 
-              {/* Modal View Switcher Tabs */}
-              <div className="mt-6 flex items-center gap-2 rounded-xl bg-zinc-200/70 p-1 w-fit">
+              {/* Modal View Switcher Tabs with animated layoutId pill */}
+              <div className="mt-6 flex items-center gap-1 rounded-xl bg-zinc-200/70 p-1 w-fit">
                 <button
                   type="button"
                   onClick={() => setModalTab('overview')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    modalTab === 'overview'
-                      ? 'bg-white text-[#0E0E10] shadow-sm'
-                      : 'text-zinc-600 hover:text-[#0E0E10]'
+                  className={`relative inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    modalTab === 'overview' ? 'text-[#0E0E10]' : 'text-zinc-600 hover:text-[#0E0E10]'
                   }`}
                 >
-                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Overview &amp; Architecture</span>
+                  {modalTab === 'overview' && (
+                    <motion.span
+                      layoutId="modal-tab-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-sm"
+                    />
+                  )}
+                  <Layers className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="relative z-10">Overview &amp; Architecture</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setModalTab('interactive')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  className={`relative inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     modalTab === 'interactive'
-                      ? 'bg-white text-[#0E0E10] shadow-sm'
+                      ? 'text-[#0E0E10]'
                       : 'text-zinc-600 hover:text-[#0E0E10]'
                   }`}
                 >
-                  <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Interactive Preview</span>
+                  {modalTab === 'interactive' && (
+                    <motion.span
+                      layoutId="modal-tab-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-sm"
+                    />
+                  )}
+                  <Terminal className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="relative z-10">Interactive Preview</span>
                 </button>
               </div>
 
-              {modalTab === 'overview' ? (
-                <div className="mt-7 space-y-8">
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <AnimatePresence mode="wait">
+                {modalTab === 'overview' ? (
+                  <motion.div
+                    key="overview"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2 }}
+                    className="mt-7 space-y-8"
+                  >
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                      <div>
+                        <h4 className="text-xs font-semibold tracking-wide text-zinc-500">
+                          Problem Context
+                        </h4>
+                        <p className="mt-2 text-sm leading-relaxed text-zinc-700">
+                          {selectedProject.problemStatement}
+                        </p>
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-semibold tracking-wide text-zinc-500">
+                          My Role &amp; Contribution
+                        </h4>
+                        <p className="mt-2 text-sm leading-relaxed text-zinc-700">
+                          <strong className="font-semibold text-[#0E0E10]">
+                            {selectedProject.role}:
+                          </strong>{' '}
+                          {selectedProject.contribution}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Architecture Flow */}
                     <div>
                       <h4 className="text-xs font-semibold tracking-wide text-zinc-500">
-                        Problem Context
+                        System Architecture
                       </h4>
-                      <p className="mt-2 text-sm leading-relaxed text-zinc-700">
-                        {selectedProject.problemStatement}
-                      </p>
+                      <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
+                        {selectedProject.architectureSteps.map((arch, idx) => (
+                          <motion.div
+                            key={arch.step}
+                            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.25, delay: idx * 0.06 }}
+                            className="rounded-2xl border border-zinc-900/10 bg-white p-5"
+                          >
+                            <div className="font-mono text-xs font-semibold text-[#FF5416]">
+                              {arch.step}
+                            </div>
+                            <p className="mt-2 text-xs leading-relaxed text-zinc-600">
+                              {arch.detail}
+                            </p>
+                          </motion.div>
+                        ))}
+                      </div>
                     </div>
+
+                    {/* Full Feature List */}
                     <div>
                       <h4 className="text-xs font-semibold tracking-wide text-zinc-500">
-                        My Role &amp; Contribution
+                        Implemented Capabilities
                       </h4>
-                      <p className="mt-2 text-sm leading-relaxed text-zinc-700">
-                        <strong className="font-semibold text-[#0E0E10]">
-                          {selectedProject.role}:
-                        </strong>{' '}
-                        {selectedProject.contribution}
-                      </p>
+                      <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        {selectedProject.features.map((feat) => (
+                          <li
+                            key={feat}
+                            className="flex items-start gap-2.5 rounded-xl border border-zinc-900/8 bg-white p-3.5 text-sm text-zinc-700"
+                          >
+                            <Check
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5416]"
+                              aria-hidden="true"
+                            />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  </div>
-
-                  {/* Architecture Flow */}
-                  <div>
-                    <h4 className="text-xs font-semibold tracking-wide text-zinc-500">
-                      System Architecture
-                    </h4>
-                    <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
-                      {selectedProject.architectureSteps.map((arch) => (
-                        <div
-                          key={arch.step}
-                          className="rounded-2xl border border-zinc-900/10 bg-white p-5"
-                        >
-                          <div className="font-mono text-xs font-semibold text-[#FF5416]">
-                            {arch.step}
-                          </div>
-                          <p className="mt-2 text-xs leading-relaxed text-zinc-600">
-                            {arch.detail}
-                          </p>
-                        </div>
-                      ))}
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="interactive"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.2 }}
+                    className="mt-7 space-y-4"
+                  >
+                    <p className="text-xs text-zinc-600">{selectedProject.availabilityNote}</p>
+                    <div className="min-h-[300px]">
+                      {selectedProject.id === 'qr-attendance' ? (
+                        <QrAttendancePreview />
+                      ) : (
+                        <SocFirewallPreview />
+                      )}
                     </div>
-                  </div>
-
-                  {/* Full Feature List */}
-                  <div>
-                    <h4 className="text-xs font-semibold tracking-wide text-zinc-500">
-                      Implemented Capabilities
-                    </h4>
-                    <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      {selectedProject.features.map((feat) => (
-                        <li
-                          key={feat}
-                          className="flex items-start gap-2.5 rounded-xl border border-zinc-900/8 bg-white p-3.5 text-sm text-zinc-700"
-                        >
-                          <Check
-                            className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5416]"
-                            aria-hidden="true"
-                          />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-7 space-y-4">
-                  <p className="text-xs text-zinc-600">{selectedProject.availabilityNote}</p>
-                  <div className="min-h-[300px]">
-                    {selectedProject.id === 'qr-attendance' ? (
-                      <QrAttendancePreview />
-                    ) : (
-                      <SocFirewallPreview />
-                    )}
-                  </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Modal Footer CTA */}
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-900/10 pt-6">

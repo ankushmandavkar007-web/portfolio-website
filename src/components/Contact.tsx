@@ -69,24 +69,41 @@ export const Contact: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="bg-[#0E0E10] py-20 text-white lg:py-28">
-      <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
+    <section id="contact" className="relative overflow-hidden bg-[#0E0E10] py-20 text-white lg:py-28">
+      <motion.div
+        aria-hidden="true"
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : {
+                scale: [1, 1.08, 1],
+                opacity: [0.6, 0.85, 0.6],
+              }
+        }
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute -bottom-32 left-[-8%] h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(255,84,22,0.14)_0%,rgba(255,84,22,0)_70%)]"
+      />
+      <div className="relative mx-auto max-w-[1440px] px-6 lg:px-12">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Headline & Direct Channels */}
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col justify-between lg:col-span-6"
-          >
+          <div className="flex flex-col justify-between lg:col-span-6">
             <div>
-              <div className="flex items-center gap-3 text-xs font-medium text-zinc-400">
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="flex items-center gap-3 text-xs font-medium text-zinc-400"
+              >
                 <span className="font-mono text-[#FF5416]">06.</span>
                 <span>Get In Touch</span>
-              </div>
+              </motion.div>
 
-              <h2
+              <motion.h2
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
                 style={{ textWrap: 'balance' }}
                 className="mt-4 text-3xl font-bold leading-[1.08] tracking-tight text-white md:text-5xl"
               >
@@ -94,15 +111,27 @@ export const Contact: React.FC = () => {
                 <span className="font-serif font-medium italic text-[#FF5416]">
                   Let&apos;s build something great.
                 </span>
-              </h2>
+              </motion.h2>
 
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-zinc-300">
+              <motion.p
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-5 max-w-lg text-base leading-relaxed text-zinc-300"
+              >
                 I am actively seeking a Software Developer Internship and open to web development
                 and UI/UX collaborations. Reach out directly via email or LinkedIn.
-              </p>
+              </motion.p>
 
               {/* Direct Contact Channels */}
-              <div className="mt-10 divide-y divide-zinc-800 border-y border-zinc-800">
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-10 divide-y divide-zinc-800 border-y border-zinc-800"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div className="flex items-center gap-3">
                     <Mail className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
@@ -152,11 +181,17 @@ export const Contact: React.FC = () => {
                   </div>
                   <span className="text-xs text-zinc-400">Location</span>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
             {/* External Profile & Resume Actions */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-8 flex flex-wrap items-center gap-3.5"
+            >
               <MagneticWrapper>
                 <a
                   href={PROFILE.linkedin}
@@ -177,15 +212,15 @@ export const Contact: React.FC = () => {
                 <Download className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
                 <span>Download Resume</span>
               </a>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
 
           {/* Right Column: Interactive Recruiter Message Composer */}
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
             className="rounded-3xl border border-zinc-800 bg-[#151518] p-7 md:p-9 lg:col-span-6"
           >
             <h3 className="text-xl font-bold tracking-tight text-white">Send an Inquiry</h3>

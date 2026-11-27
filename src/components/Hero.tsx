@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   motion,
   useMotionValue,
+  useScroll,
   useSpring,
   useTransform,
   useReducedMotion,
@@ -16,8 +17,17 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
   const shouldReduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [imgError, setImgError] = useState(false);
+
+  // Scroll-linked parallax for the hero visual composition
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const stageScrollY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const orbitalScrollRotate = useTransform(scrollYProgress, [0, 1], [0, 28]);
 
   // Subtle 3D tilt tracking for the right-hand visual composition
   const pointerX = useMotionValue(0);
@@ -27,9 +37,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
 
   const rotateY = useTransform(smoothX, [-0.5, 0.5], [-6, 6]);
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [6, -6]);
-  const floatCardX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
-  const floatCardY = useTransform(smoothY, [-0.5, 0.5], [-8, 8]);
-  const floatCardOppositeX = useTransform(smoothX, [-0.5, 0.5], [8, -8]);
+  const floatCardX = useTransform(smoothX, [-0.5, 0.5], [-12, 12]);
+  const floatCardY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
+  const floatCardOppositeX = useTransform(smoothX, [-0.5, 0.5], [10, -10]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (shouldReduceMotion || !stageRef.current) return;
@@ -47,13 +57,23 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       className="relative overflow-hidden bg-[#F8F8F6] bg-architectural-grid pt-8 pb-0 md:pt-14"
     >
-      {/* Subtle radial warmth inspired by reference 1 without muddy gradients */}
-      <div
+      {/* Ambient radial glow with gentle breathing motion */}
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[-10%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(255,84,22,0.12)_0%,rgba(255,84,22,0)_70%)]"
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : {
+                scale: [1, 1.06, 1],
+                opacity: [0.85, 1, 0.85],
+              }
+        }
+        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute -top-24 right-[-10%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(255,84,22,0.14)_0%,rgba(255,84,22,0)_70%)]"
       />
 
       <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
@@ -64,7 +84,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
             <div>
               {/* Clean unboxed editorial metadata kicker */}
               <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 className="mb-6 flex flex-wrap items-center gap-2.5 text-sm font-medium text-zinc-600"
@@ -80,32 +100,62 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
                 <span>Mumbai, India</span>
               </motion.div>
 
-              {/* Prominent Name + Dual-Font Editorial Display Headline */}
-              <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <p className="mb-3 font-mono text-xs font-medium tracking-wider text-zinc-500">
+              {/* Prominent Name + Staggered Masked Editorial Display Headline */}
+              <div>
+                <motion.p
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                  className="mb-3 font-mono text-xs font-medium tracking-wider text-zinc-500"
+                >
                   {PROFILE.name}
-                </p>
+                </motion.p>
+
                 <h1
                   style={{ textWrap: 'balance' }}
-                  className="max-w-3xl text-[clamp(2.45rem,4.6vw,4.35rem)] font-bold leading-[1.03] tracking-tight text-[#0E0E10]"
+                  className="max-w-3xl text-[clamp(2.45rem,4.6vw,4.35rem)] font-bold leading-[1.06] tracking-tight text-[#0E0E10]"
                 >
-                  Software Engineer,{' '}
-                  <span className="font-serif font-medium italic text-[#FF5416]">
-                    Web Developer
-                  </span>{' '}
-                  &amp; UI/UX Designer.
+                  <span className="block overflow-hidden">
+                    <motion.span
+                      className="block"
+                      initial={shouldReduceMotion ? false : { y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      Software Engineer,
+                    </motion.span>
+                  </span>
+                  <span className="block overflow-hidden">
+                    <motion.span
+                      className="block"
+                      initial={shouldReduceMotion ? false : { y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{ duration: 0.6, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <span className="font-serif font-medium italic text-[#FF5416]">
+                        Web Developer
+                      </span>{' '}
+                      &amp;
+                    </motion.span>
+                  </span>
+                  <span className="block overflow-hidden">
+                    <motion.span
+                      className="block"
+                      initial={shouldReduceMotion ? false : { y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{ duration: 0.6, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      UI/UX Designer.
+                    </motion.span>
+                  </span>
                 </h1>
-              </motion.div>
+              </div>
 
               {/* Concise Resume-Derived Intro */}
               <motion.p
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.55, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 className="mt-6 max-w-xl text-base leading-relaxed text-zinc-600 md:text-lg"
               >
                 {PROFILE.summary}
@@ -116,27 +166,33 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
               className="mt-9 flex flex-wrap items-center gap-3.5"
             >
               <MagneticWrapper>
                 <a
                   href="#projects"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF5416] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#E2440A] transition-colors duration-200 whitespace-nowrap shrink-0"
+                  className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF5416] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#E2440A] transition-colors duration-200 whitespace-nowrap shrink-0"
                 >
                   <span>Explore My Work</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowDownRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
               </MagneticWrapper>
 
-              <a
+              <motion.a
+                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                transition={{ duration: 0.16 }}
                 href={PROFILE.resumeUrl}
                 download={PROFILE.resumeFilename}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-zinc-900/15 bg-white px-5 py-3 text-sm font-semibold text-[#0E0E10] hover:border-zinc-900/40 hover:bg-zinc-50 transition-colors duration-200 whitespace-nowrap shrink-0"
               >
                 <Download className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
                 <span>Download Resume</span>
-              </a>
+              </motion.a>
 
               <a
                 href="#contact"
@@ -158,16 +214,18 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
           </div>
 
           {/* Right Column: Asymmetric Portrait Showcase + Orange Ribbon + Floating Info Cards */}
-          <div
+          <motion.div
             ref={stageRef}
+            style={shouldReduceMotion ? undefined : { y: stageScrollY }}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
             className="relative flex min-h-[420px] items-center justify-center lg:col-span-5 lg:min-h-[540px]"
           >
-            {/* Dynamic SVG Orbital Orange Ribbon Motif inspired by Reference 1 */}
-            <svg
+            {/* Dynamic SVG Orbital Orange Ribbon Motif with scroll-linked rotation */}
+            <motion.svg
               aria-hidden="true"
               viewBox="0 0 560 560"
+              style={shouldReduceMotion ? undefined : { rotate: orbitalScrollRotate }}
               className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
             >
               <defs>
@@ -193,19 +251,25 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
                 animate={{ strokeDashoffset: 0, opacity: 0.9 }}
                 transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
               />
-              {/* Fine technical orbital hairline */}
-              <ellipse
-                cx="280"
-                cy="275"
-                rx="215"
-                ry="190"
-                transform="rotate(10 280 275)"
-                fill="none"
-                stroke="rgba(14,14,16,0.08)"
-                strokeWidth="1"
-                strokeDasharray="4 6"
-              />
-            </svg>
+              {/* Fine technical orbital hairline with slow continuous rotation */}
+              <motion.g
+                style={{ transformOrigin: '280px 275px' }}
+                animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+                transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
+              >
+                <ellipse
+                  cx="280"
+                  cy="275"
+                  rx="215"
+                  ry="190"
+                  transform="rotate(10 280 275)"
+                  fill="none"
+                  stroke="rgba(14,14,16,0.1)"
+                  strokeWidth="1.2"
+                  strokeDasharray="5 7"
+                />
+              </motion.g>
+            </motion.svg>
 
             {/* 3D Interactive Portrait Frame */}
             <motion.div
@@ -218,9 +282,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
                       transformPerspective: 1000,
                     }
               }
-              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               className="relative z-10 h-[390px] w-full max-w-[350px] overflow-hidden rounded-[2rem] border border-zinc-900/12 bg-white shadow-[0_24px_60px_-20px_rgba(14,14,16,0.22)] sm:h-[440px] sm:max-w-[380px] lg:h-full lg:max-h-[520px]"
             >
               {!imgError ? (
@@ -229,7 +293,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
                   alt="Portrait of Ankush Mandavkar, Software Engineer and UI/UX Designer"
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-800 p-8 text-center text-white">
@@ -240,63 +304,81 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
 
               {/* Subtle bottom scrim with clean caption */}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6 pt-16 text-white">
-                <p className="text-xs font-medium text-orange-300">
-                  {PROFILE.seekingRole}
-                </p>
-                <p className="mt-0.5 text-base font-semibold tracking-tight">
-                  {PROFILE.name}
-                </p>
+                <p className="text-xs font-medium text-orange-300">{PROFILE.seekingRole}</p>
+                <p className="mt-0.5 text-base font-semibold tracking-tight">{PROFILE.name}</p>
               </div>
             </motion.div>
 
-            {/* Floating Info Card 1 (Top Left/Right — Inspired by Reference 1) */}
+            {/* Floating Info Card 1 with gentle levitation + pointer depth */}
             <motion.div
               style={shouldReduceMotion ? undefined : { x: floatCardX, y: floatCardY }}
-              initial={shouldReduceMotion ? false : { opacity: 0, x: 18 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 22 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.55, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute top-6 right-0 z-20 hidden w-56 rounded-2xl border border-zinc-900/10 bg-white/95 p-4 shadow-[0_14px_34px_-12px_rgba(14,14,16,0.16)] backdrop-blur-sm sm:block lg:-right-4"
+              className="absolute top-6 right-0 z-20 hidden sm:block lg:-right-4"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#FF5416]">Full-Stack &amp; OOP</span>
-                <span className="font-mono text-[11px] text-zinc-400">01</span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
-                Java · Python · C++ · C# · TypeScript · Flask · Node.js
-              </p>
+              <motion.div
+                animate={shouldReduceMotion ? undefined : { y: [0, -7, 0] }}
+                transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="w-56 rounded-2xl border border-zinc-900/10 bg-white/95 p-4 shadow-[0_14px_34px_-12px_rgba(14,14,16,0.16)] backdrop-blur-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#FF5416]">Full-Stack &amp; OOP</span>
+                  <span className="font-mono text-[11px] text-zinc-400">01</span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
+                  Java · Python · C++ · C# · TypeScript · Flask · Node.js
+                </p>
+              </motion.div>
             </motion.div>
 
-            {/* Floating Info Card 2 (Bottom Left — Inspired by Reference 1) */}
+            {/* Floating Info Card 2 with gentle counter-phase levitation + pointer depth */}
             <motion.div
               style={shouldReduceMotion ? undefined : { x: floatCardOppositeX, y: floatCardY }}
-              initial={shouldReduceMotion ? false : { opacity: 0, x: -18 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, x: -22 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.55, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute bottom-10 left-0 z-20 hidden w-56 rounded-2xl border border-zinc-900/10 bg-white/95 p-4 shadow-[0_14px_34px_-12px_rgba(14,14,16,0.16)] backdrop-blur-sm sm:block lg:-left-6"
+              className="absolute bottom-10 left-0 z-20 hidden sm:block lg:-left-6"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#0E0E10]">Security &amp; UI/UX</span>
-                <span className="font-mono text-[11px] text-zinc-400">02</span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
-                SOC Firewall Monitoring · QR Attendance Systems · SQLite
-              </p>
+              <motion.div
+                animate={shouldReduceMotion ? undefined : { y: [0, 7, 0] }}
+                transition={{ duration: 5.4, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+                className="w-56 rounded-2xl border border-zinc-900/10 bg-white/95 p-4 shadow-[0_14px_34px_-12px_rgba(14,14,16,0.16)] backdrop-blur-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#0E0E10]">Security &amp; UI/UX</span>
+                  <span className="font-mono text-[11px] text-zinc-400">02</span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
+                  SOC Firewall Monitoring · QR Attendance Systems · SQLite
+                </p>
+              </motion.div>
             </motion.div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Full-Width Key Facts Strip Below Hero Split */}
         <div className="mt-12 border-t border-zinc-900/10 py-8">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
-            {HERO_METRICS.map((item) => (
-              <div key={item.label} className="flex flex-col">
+            {HERO_METRICS.map((item, idx) => (
+              <motion.div
+                key={item.label}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.45,
+                  delay: 0.38 + idx * 0.07,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="flex flex-col"
+              >
                 <span className="font-sans text-xl font-bold tracking-tight text-[#0E0E10] tabular-nums md:text-2xl">
                   {item.value}
                 </span>
                 <span className="mt-1 text-xs font-medium text-zinc-500 md:text-sm">
                   {item.label}
                 </span>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

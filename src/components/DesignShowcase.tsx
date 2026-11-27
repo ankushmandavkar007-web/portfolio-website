@@ -53,7 +53,13 @@ export const DesignShowcase: React.FC = () => {
     <section id="design" className="border-b border-zinc-900/10 bg-white py-20 lg:py-28">
       <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
         {/* Header & Interactive Controls */}
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end"
+        >
           <div className="max-w-2xl">
             <div className="flex items-center gap-3 text-xs font-medium text-zinc-500">
               <span className="font-mono text-[#FF5416]">04.</span>
@@ -70,32 +76,42 @@ export const DesignShowcase: React.FC = () => {
             </h2>
           </div>
 
-          {/* Wireframe Toggle & Viewport Switcher */}
+          {/* Wireframe Toggle & Viewport Switcher with spring layoutId pills */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1 rounded-xl bg-[#F3F3F0] p-1">
               <button
                 type="button"
                 onClick={() => setWireframeMode(false)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  !wireframeMode
-                    ? 'bg-[#0E0E10] text-white shadow-sm'
-                    : 'text-zinc-600 hover:text-[#0E0E10]'
+                className={`relative inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  !wireframeMode ? 'text-white' : 'text-zinc-600 hover:text-[#0E0E10]'
                 }`}
               >
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Visual UI</span>
+                {!wireframeMode && (
+                  <motion.span
+                    layoutId="design-mode-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-[#0E0E10] shadow-sm"
+                  />
+                )}
+                <Eye className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                <span className="relative z-10">Visual UI</span>
               </button>
               <button
                 type="button"
                 onClick={() => setWireframeMode(true)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  wireframeMode
-                    ? 'bg-[#0E0E10] text-white shadow-sm'
-                    : 'text-zinc-600 hover:text-[#0E0E10]'
+                className={`relative inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  wireframeMode ? 'text-white' : 'text-zinc-600 hover:text-[#0E0E10]'
                 }`}
               >
-                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Wireframe</span>
+                {wireframeMode && (
+                  <motion.span
+                    layoutId="design-mode-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-[#0E0E10] shadow-sm"
+                  />
+                )}
+                <LayoutGrid className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                <span className="relative z-10">Wireframe</span>
               </button>
             </div>
 
@@ -104,42 +120,61 @@ export const DesignShowcase: React.FC = () => {
                 type="button"
                 aria-label="Desktop specimen view"
                 onClick={() => setViewportMode('desktop')}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
                   viewportMode === 'desktop'
-                    ? 'bg-white text-[#0E0E10] shadow-sm'
+                    ? 'text-[#0E0E10]'
                     : 'text-zinc-500 hover:text-[#0E0E10]'
                 }`}
               >
-                <Monitor className="h-4 w-4" />
+                {viewportMode === 'desktop' && (
+                  <motion.span
+                    layoutId="design-viewport-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-white shadow-sm"
+                  />
+                )}
+                <Monitor className="relative z-10 h-4 w-4" />
               </button>
               <button
                 type="button"
                 aria-label="Mobile specimen view"
                 onClick={() => setViewportMode('mobile')}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                className={`relative inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
                   viewportMode === 'mobile'
-                    ? 'bg-white text-[#0E0E10] shadow-sm'
+                    ? 'text-[#0E0E10]'
                     : 'text-zinc-500 hover:text-[#0E0E10]'
                 }`}
               >
-                <Smartphone className="h-4 w-4" />
+                {viewportMode === 'mobile' && (
+                  <motion.span
+                    layoutId="design-viewport-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-white shadow-sm"
+                  />
+                )}
+                <Smartphone className="relative z-10 h-4 w-4" />
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* 12-Column Interactive Design Studio */}
         <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left Tab Selectors */}
           <div className="flex flex-col gap-3 lg:col-span-5">
-            {DESIGN_TABS.map((tab) => {
+            {DESIGN_TABS.map((tab, idx) => {
               const isSelected = tab.id === activeTab;
               return (
-                <button
+                <motion.button
                   key={tab.id}
                   type="button"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  whileHover={shouldReduceMotion ? undefined : { x: 4 }}
+                  transition={{ duration: 0.45, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-2xl border p-6 text-left transition-all duration-200 ${
+                  className={`rounded-2xl border p-6 text-left transition-colors duration-200 ${
                     isSelected
                       ? 'border-[#0E0E10] bg-[#F8F8F6] shadow-sm'
                       : 'border-zinc-900/10 bg-white hover:border-zinc-900/25'
@@ -161,7 +196,11 @@ export const DesignShowcase: React.FC = () => {
                   <p className="mt-2 text-sm leading-relaxed text-zinc-600">{tab.description}</p>
 
                   {isSelected && (
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-900/10 pt-3 text-xs font-medium text-[#0E0E10]">
+                    <motion.div
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-900/10 pt-3 text-xs font-medium text-[#0E0E10]"
+                    >
                       {tab.principles.map((p, i) => (
                         <React.Fragment key={p}>
                           <span>{p}</span>
@@ -172,22 +211,28 @@ export const DesignShowcase: React.FC = () => {
                           )}
                         </React.Fragment>
                       ))}
-                    </div>
+                    </motion.div>
                   )}
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
           {/* Right Live UI Specimen Canvas */}
-          <div className="flex items-center justify-center rounded-3xl border border-zinc-900/10 bg-[#F4F4F0] p-6 md:p-10 lg:col-span-7">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="flex items-center justify-center rounded-3xl border border-zinc-900/10 bg-[#F4F4F0] p-6 md:p-10 lg:col-span-7"
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${current.id}-${wireframeMode}-${viewportMode}`}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.985 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 className={`w-full transition-all duration-300 ${
                   viewportMode === 'mobile' ? 'max-w-[330px]' : 'max-w-2xl'
                 }`}
@@ -371,7 +416,7 @@ export const DesignShowcase: React.FC = () => {
                 )}
               </motion.div>
             </AnimatePresence>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
