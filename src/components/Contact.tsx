@@ -9,9 +9,12 @@ import {
   ArrowUpRight,
   Download,
   Send,
+  Loader2,
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 import { MagneticWrapper } from './MagneticButton';
+
+const WEB3FORMS_ACCESS_KEY = '63bca013-9f08-4ba7-b22c-a2a26ca795e1';
 
 export const Contact: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
@@ -21,6 +24,8 @@ export const Contact: React.FC = () => {
   const [senderEmail, setSenderEmail] = useState('');
   const [opportunityType, setOpportunityType] = useState('Software Developer Internship');
   const [message, setMessage] = useState('');
+  const [botcheck, setBotcheck] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formNotice, setFormNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -34,23 +39,76 @@ export const Contact: React.FC = () => {
     }
   };
 
-  const handleComposeMailto = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     setFormError(null);
     setFormNotice(null);
 
-    if (!name.trim() || !senderEmail.trim() || !message.trim()) {
+    const trimmedName = name.trim();
+    const trimmedEmail = senderEmail.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
       setFormError('Please fill in your name, email address, and message.');
       return;
     }
 
-    const subject = encodeURIComponent(`[Portfolio Inquiry] ${opportunityType} — ${name.trim()}`);
-    const body = encodeURIComponent(
-      `Hi Ankush,\n\nName: ${name.trim()}\nEmail: ${senderEmail.trim()}\nOpportunity: ${opportunityType}\n\n${message.trim()}`
-    );
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(trimmedEmail)) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
 
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
-    setFormNotice('Opening your email client with the pre-filled inquiry.');
+    if (botcheck) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          name: trimmedName,
+          email: trimmedEmail,
+          replyto: trimmedEmail,
+          from_name: 'Ankush Mandavkar Portfolio',
+          subject: `[Portfolio Inquiry] ${opportunityType} — ${trimmedName}`,
+          opportunity: opportunityType,
+          message: trimmedMessage,
+          botcheck,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setFormNotice(
+          "Message sent successfully! Thank you for reaching out — I'll get back to you soon."
+        );
+        setName('');
+        setSenderEmail('');
+        setOpportunityType('Software Developer Internship');
+        setMessage('');
+      } else {
+        setFormError(
+          data?.message || 'Unable to send your message right now. Please try again or email directly.'
+        );
+      }
+    } catch {
+      setFormError(
+        'Network error while sending your message. Please check your connection or use direct email.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopyMessage = async () => {
@@ -225,10 +283,21 @@ export const Contact: React.FC = () => {
           >
             <h3 className="text-xl font-bold tracking-tight text-white">Send an Inquiry</h3>
             <p className="mt-1.5 text-sm text-zinc-400">
-              Compose a message to open directly in your email client or copy formatted text.
+              Send a direct message for internships, web development roles, or UI/UX collaborations.
             </p>
 
-            <form onSubmit={handleComposeMailto} className="mt-6 space-y-5" noValidate>
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+              <input
+                type="checkbox"
+                name="botcheck"
+                checked={botcheck}
+                onChange={(e) => setBotcheck(e.target.checked)}
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="contact-name" className="block text-xs font-medium text-zinc-300">
@@ -236,11 +305,14 @@ export const Contact: React.FC = () => {
                   </label>
                   <input
                     id="contact-name"
+                    name="name"
                     type="text"
+                    required
+                    disabled={isSubmitting}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Recruiter or Hiring Manager"
-                    className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none"
+                    className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none disabled:opacity-60"
                   />
                 </div>
 
@@ -250,11 +322,14 @@ export const Contact: React.FC = () => {
                   </label>
                   <input
                     id="contact-email"
+                    name="email"
                     type="email"
+                    required
+                    disabled={isSubmitting}
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none"
+                    className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -265,9 +340,11 @@ export const Contact: React.FC = () => {
                 </label>
                 <select
                   id="contact-role"
+                  name="opportunity"
+                  disabled={isSubmitting}
                   value={opportunityType}
                   onChange={(e) => setOpportunityType(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white focus:border-[#FF5416] focus:outline-none"
+                  className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white focus:border-[#FF5416] focus:outline-none disabled:opacity-60"
                 >
                   <option value="Software Developer Internship">Software Developer Internship</option>
                   <option value="Web Development Role">Web Development Role</option>
@@ -282,11 +359,14 @@ export const Contact: React.FC = () => {
                 </label>
                 <textarea
                   id="contact-message"
+                  name="message"
                   rows={4}
+                  required
+                  disabled={isSubmitting}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share details about the role, team, or interview availability..."
-                  className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none"
+                  className="mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#FF5416] focus:outline-none disabled:opacity-60"
                 />
               </div>
 
@@ -305,16 +385,27 @@ export const Contact: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF5416] px-6 py-3 text-sm font-semibold text-white hover:bg-[#E2440A] transition-colors whitespace-nowrap shrink-0"
+                  disabled={isSubmitting}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FF5416] px-6 py-3 text-sm font-semibold text-white hover:bg-[#E2440A] transition-colors whitespace-nowrap shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>Open Email App</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" aria-hidden="true" />
+                      <span>Send Message</span>
+                    </>
+                  )}
                 </button>
 
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={handleCopyMessage}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-zinc-700 px-5 py-3 text-sm font-medium text-zinc-200 hover:border-zinc-500 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-zinc-700 px-5 py-3 text-sm font-medium text-zinc-200 hover:border-zinc-500 transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
                 >
                   <Copy className="h-4 w-4" aria-hidden="true" />
                   <span>Copy Formatted Note</span>
