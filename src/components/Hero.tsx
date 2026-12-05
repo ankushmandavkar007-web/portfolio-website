@@ -69,7 +69,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-2.5 text-sm font-bold tracking-tight text-[#E35A00]"
+              className="mb-2.5 text-base font-bold tracking-tight text-[#E35A00]"
             >
               {PROFILE.name}
             </motion.p>
@@ -199,11 +199,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              className="grid w-full grid-cols-1 overflow-hidden rounded-3xl border border-[#E35A00]/25 bg-[#FDF7E7] shadow-[0_24px_48px_-20px_rgba(31,22,16,0.2)] sm:grid-cols-[1.12fr_0.88fr]"
+              className="grid w-full grid-cols-1 overflow-hidden rounded-3xl border border-[#E35A00]/25 bg-[#FDF7E7] shadow-[0_24px_48px_-20px_rgba(31,22,16,0.2)] sm:grid-cols-[1.16fr_0.84fr]"
             >
               {/* Left Typography & Location Split */}
-              <div className="flex flex-col justify-between gap-4 border-b border-[#E35A00]/15 bg-[#FDF7E7] p-4 sm:border-r sm:border-b-0 sm:p-5">
-                <h2 className="text-[clamp(1.45rem,1.85vw,2.05rem)] font-bold leading-[0.95] tracking-[-0.04em] text-[#1F1610]">
+              <div className="flex flex-col justify-between gap-4 border-b border-[#E35A00]/15 bg-[#FDF7E7] p-4 sm:border-r sm:border-b-0 sm:py-5 sm:pl-5 sm:pr-4">
+                <h2 className="text-[clamp(1.7rem,2.2vw,2.4rem)] font-bold leading-[0.94] tracking-[-0.04em] text-[#1F1610]">
                   <span className="block">Ankush</span>
                   <span className="block">Mandavkar</span>
                 </h2>

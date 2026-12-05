@@ -84,11 +84,11 @@ export const Projects: React.FC = () => {
                   delay: idx * 0.08,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="group grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8"
+                className="group grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8"
               >
                 {/* Interactive Preview Pane */}
                 <div
-                  className={`flex flex-col justify-between rounded-3xl border border-[#E35A00]/25 bg-[#F8E9C2]/95 p-6 shadow-sm transition-all duration-300 group-hover:border-[#E35A00] group-hover:shadow-[0_24px_54px_-24px_rgba(227,90,0,0.25)] lg:col-span-4 ${
+                  className={`flex flex-col rounded-3xl border border-[#E35A00]/25 bg-[#F8E9C2]/95 p-6 shadow-sm transition-all duration-300 group-hover:border-[#E35A00] group-hover:shadow-[0_24px_54px_-24px_rgba(227,90,0,0.25)] lg:col-span-4 ${
                     isReversed ? 'lg:order-3' : 'lg:order-1'
                   }`}
                 >
@@ -101,7 +101,7 @@ export const Projects: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex-1 transition-transform duration-300 group-hover:scale-[1.01]">
+                  <div className="transition-transform duration-300 group-hover:scale-[1.01]">
                     {project.id === 'qr-attendance' ? (
                       <QrAttendancePreview compact />
                     ) : (

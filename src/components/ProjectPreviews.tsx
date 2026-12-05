@@ -46,8 +46,8 @@ export const QrAttendancePreview: React.FC<{ compact?: boolean }> = ({ compact =
   };
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-xl border border-[#E35A00]/25 bg-[#FDF7E7] p-4 text-left text-[#1F1610] shadow-sm">
-      <div className="flex items-center justify-between border-b border-[#E35A00]/15 pb-3">
+    <div className="flex flex-col gap-3.5 rounded-xl border border-[#E35A00]/25 bg-[#FDF7E7] p-4 text-left text-[#1F1610] shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E35A00]/15 pb-3">
         <div>
           <span className="block font-mono text-[11px] text-[#5C4534]">
             Interactive UI Preview · Flask + SQLite
@@ -67,19 +67,25 @@ export const QrAttendancePreview: React.FC<{ compact?: boolean }> = ({ compact =
         </motion.button>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-12">
-        <div className="flex flex-col items-center justify-center rounded-lg border border-[#E35A00]/20 bg-[#F8E9C2] p-3 sm:col-span-4">
+      <div className={compact ? 'flex flex-col gap-3' : 'grid grid-cols-1 gap-3 sm:grid-cols-12'}>
+        <div
+          className={
+            compact
+              ? 'flex items-center justify-between gap-3 rounded-lg border border-[#E35A00]/20 bg-[#F8E9C2] px-3.5 py-2.5'
+              : 'flex flex-col items-center justify-center rounded-lg border border-[#E35A00]/20 bg-[#F8E9C2] p-3 sm:col-span-4'
+          }
+        >
           <motion.div
             key={scanCount}
             initial={shouldReduceMotion ? false : { scale: 0.9, opacity: 0.6 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-4 gap-1 rounded border border-[#E35A00]/30 bg-[#FDF7E7] p-2"
+            className="grid shrink-0 grid-cols-4 gap-1 rounded border border-[#E35A00]/30 bg-[#FDF7E7] p-1.5"
           >
             {[1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1].map((cell, idx) => (
               <span
                 key={idx}
-                className={`h-2.5 w-2.5 rounded-[1px] ${
+                className={`h-2 w-2 rounded-[1px] ${
                   (cell + (scanCount % 2 === 1 && idx % 3 === 0 ? 1 : 0)) % 2 === 1
                     ? 'bg-[#1F1610]'
                     : 'bg-[#F1D694]'
@@ -87,15 +93,34 @@ export const QrAttendancePreview: React.FC<{ compact?: boolean }> = ({ compact =
               />
             ))}
           </motion.div>
-          <span className="mt-2 font-mono text-[10px] font-semibold text-[#E35A00] tabular-nums">
-            TOKEN #{104 + scanCount}
-          </span>
+
+          {compact ? (
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-mono text-[11px] font-bold text-[#E35A00] tabular-nums">
+                  TOKEN #{104 + scanCount}
+                </div>
+                <div className="truncate text-[11px] font-medium text-[#5C4534]">
+                  Flask Session · Authenticated
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full bg-[#FBA17E]/45 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1F1610]">
+                READY
+              </span>
+            </div>
+          ) : (
+            <span className="mt-2 font-mono text-[10px] font-semibold text-[#E35A00] tabular-nums">
+              TOKEN #{104 + scanCount}
+            </span>
+          )}
         </div>
 
-        <div className="sm:col-span-8">
+        <div className={compact ? 'w-full' : 'sm:col-span-8'}>
           <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-[#5C4534]">
             <span>Recent SQLite Records</span>
-            <span className="font-mono font-semibold text-[#E35A00] tabular-nums">{rows.length} logged</span>
+            <span className="font-mono font-semibold text-[#E35A00] tabular-nums">
+              {rows.length} logged
+            </span>
           </div>
           <div className="divide-y divide-[#1F1610]/10 overflow-hidden rounded-lg border border-[#E35A00]/20 bg-[#FFFDF9]">
             <AnimatePresence initial={false}>
@@ -110,11 +135,16 @@ export const QrAttendancePreview: React.FC<{ compact?: boolean }> = ({ compact =
                   className="flex items-center justify-between px-2.5 py-2 text-xs"
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#F69100]" aria-hidden="true" />
-                    <span className="font-mono text-[11px] text-[#5C4534] tabular-nums">{row.roll}</span>
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0 text-[#F69100]"
+                      aria-hidden="true"
+                    />
+                    <span className="shrink-0 font-mono text-[11px] text-[#5C4534] tabular-nums whitespace-nowrap">
+                      {row.roll}
+                    </span>
                     <span className="truncate font-medium text-[#1F1610]">{row.student}</span>
                   </div>
-                  <span className="ml-2 shrink-0 font-mono text-[11px] text-[#5C4534] tabular-nums">
+                  <span className="ml-2 shrink-0 font-mono text-[11px] text-[#5C4534] tabular-nums whitespace-nowrap">
                     {row.time}
                   </span>
                 </motion.div>
@@ -186,7 +216,7 @@ export const SocFirewallPreview: React.FC<{ compact?: boolean }> = ({ compact = 
   const blockedCount = rules.filter((r) => r.action === 'BLOCK').length;
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-xl border border-[#E35A00]/30 bg-[#1F1610] p-4 text-left text-[#FFFDF9] shadow-sm">
+    <div className="flex flex-col gap-3 rounded-xl border border-[#E35A00]/30 bg-[#1F1610] p-4 text-left text-[#FFFDF9] shadow-sm">
       <div className="flex items-center justify-between border-b border-[#F1D694]/15 pb-3">
         <div>
           <span className="block font-mono text-[11px] text-[#FBA17E]">

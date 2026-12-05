@@ -174,23 +174,55 @@ export const RobotCanvas: React.FC<RobotCanvasProps> = ({ reducedMotion = false 
     let smoothPointerX = 0;
     let smoothPointerY = 0;
     let smoothScroll = 0;
+    let lastClientX = -1;
+    let lastClientY = -1;
+    // Start ready to animate immediately on page load before cursor moves
+    let lastPointerMoveMs = performance.now() - 1200;
 
-    // Blink state
+    // Curious Idle Head Tilt & Gaze State (active when cursor rests)
+    let idleBlend = 1;
+    let idleRetargetTimer = 0.6;
+    let idleTargetYaw = 0.22;
+    let idleTargetPitch = -0.08;
+    let idleTargetRoll = 0.24;
+    let idleTargetGazeX = 0.35;
+    let idleTargetGazeY = -0.12;
+    let idleHeadYaw = 0;
+    let idleHeadPitch = 0;
+    let idleHeadRoll = 0;
+    let idleGazeX = 0;
+    let idleGazeY = 0;
+
+    // Blink state (frequent natural blinks + occasional double-blink)
     let blinkScale = 1;
     let blinkTimer = 0;
-    let nextBlinkDelay = 2.8;
+    let nextBlinkDelay = 0.7;
     let isBlinking = false;
+    let pendingDoubleBlink = false;
 
     // Face crossfade state
     let activeFaceMode: RobotFaceMode = 'eyes';
     let prevFaceMode: RobotFaceMode = 'eyes';
     let faceTransitionAlpha = 1;
 
+    rig.headGroup.rotation.order = 'YXZ';
+
     const handlePointerMove = (e: PointerEvent) => {
+      const movedEnough =
+        lastClientX < 0 ||
+        Math.abs(e.clientX - lastClientX) > 3 ||
+        Math.abs(e.clientY - lastClientY) > 3;
+
       const nx = ((e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1) * 1.18;
       const ny = ((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1) * 1.18;
       targetPointerX = THREE.MathUtils.clamp(nx, -1, 1);
       targetPointerY = THREE.MathUtils.clamp(ny, -1, 1);
+
+      if (movedEnough) {
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+        lastPointerMoveMs = performance.now();
+      }
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -277,18 +309,50 @@ export const RobotCanvas: React.FC<RobotCanvasProps> = ({ reducedMotion = false 
       _lookAt.set(0, pose.lookAtY, 0);
       camera.lookAt(_lookAt);
 
-      // 4. Body & Head Cursor Tracking + Gentle Idle Motion
-      const idleScale = isReduced ? 0 : 1;
-      const bodyBob = Math.sin(elapsed * 1.4) * 0.02 * idleScale;
-      const headSwayPitch = Math.sin(elapsed * 0.9) * 0.02 * idleScale;
-      const headSwayRoll = Math.sin(elapsed * 0.7) * 0.02 * idleScale;
+      // 4. Body & Head Cursor Tracking + Curious Idle Tilts When Stationary
+      const idleScale = isReduced ? 0.6 : 1;
+      const isCursorStill = performance.now() - lastPointerMoveMs > 900;
+      idleBlend = THREE.MathUtils.damp(
+        idleBlend,
+        isCursorStill ? 1 : 0,
+        isCursorStill ? 4.2 : 12.0,
+        delta
+      );
+
+      if (isCursorStill) {
+        idleRetargetTimer -= delta;
+        if (idleRetargetTimer <= 0) {
+          idleRetargetTimer = 1.15 + Math.random() * 1.15;
+          // Pick an expressive curious tilt side & angle each interval
+          const rollSign = idleTargetRoll >= 0 ? -1 : 1;
+          idleTargetRoll = rollSign * (0.14 + Math.random() * 0.2) * idleScale;
+          idleTargetYaw = (Math.random() - 0.5) * 0.64 * idleScale;
+          idleTargetPitch = (Math.random() - 0.5) * 0.3 * idleScale;
+          idleTargetGazeX = THREE.MathUtils.clamp(idleTargetYaw * 1.4, -0.65, 0.65);
+          idleTargetGazeY = THREE.MathUtils.clamp(idleTargetPitch * 1.3, -0.4, 0.4);
+        }
+      }
+
+      idleHeadYaw = THREE.MathUtils.damp(idleHeadYaw, idleTargetYaw, 4.2, delta);
+      idleHeadPitch = THREE.MathUtils.damp(idleHeadPitch, idleTargetPitch, 4.2, delta);
+      idleHeadRoll = THREE.MathUtils.damp(idleHeadRoll, idleTargetRoll, 4.0, delta);
+      idleGazeX = THREE.MathUtils.damp(idleGazeX, idleTargetGazeX, 5.2, delta);
+      idleGazeY = THREE.MathUtils.damp(idleGazeY, idleTargetGazeY, 5.2, delta);
+
+      const bodyBob = Math.sin(elapsed * 1.5) * 0.025 * idleScale;
+      const headSwayPitch = Math.sin(elapsed * 1.0) * 0.03 * idleScale;
+      const headSwayRoll = Math.sin(elapsed * 0.85) * 0.035 * idleScale;
 
       rig.bodyGroup.position.y = bodyBob;
-      rig.bodyGroup.rotation.y = pose.bodyYaw + smoothPointerX * 0.24;
+      rig.bodyGroup.rotation.y =
+        pose.bodyYaw + smoothPointerX * 0.24 + idleHeadYaw * 0.28 * idleBlend;
 
-      rig.headGroup.rotation.y = pose.headYaw + smoothPointerX * 0.68;
-      rig.headGroup.rotation.x = pose.headPitch + smoothPointerY * 0.3 + headSwayPitch;
-      rig.headGroup.rotation.z = pose.headRoll + headSwayRoll;
+      rig.headGroup.rotation.y =
+        pose.headYaw + smoothPointerX * 0.68 + idleHeadYaw * idleBlend;
+      rig.headGroup.rotation.x =
+        pose.headPitch + smoothPointerY * 0.3 + headSwayPitch + idleHeadPitch * idleBlend;
+      rig.headGroup.rotation.z =
+        pose.headRoll + headSwayRoll + idleHeadRoll * idleBlend;
 
       rig.leftArmGroup.rotation.x = Math.sin(elapsed * 1.4 - 1) * 0.05 * idleScale;
       rig.leftForearmGroup.rotation.x = -0.35 + Math.sin(elapsed * 1.4 - 1) * 0.06 * idleScale;
@@ -312,18 +376,24 @@ export const RobotCanvas: React.FC<RobotCanvasProps> = ({ reducedMotion = false 
       if (!isBlinking && blinkTimer >= nextBlinkDelay) {
         isBlinking = true;
         blinkTimer = 0;
-        nextBlinkDelay = 2.5 + Math.random() * 3.0;
       }
 
       if (isBlinking) {
-        const blinkDuration = 0.18;
+        const blinkDuration = 0.15;
         const progress = blinkTimer / blinkDuration;
         if (progress >= 1) {
           isBlinking = false;
           blinkScale = 1;
           blinkTimer = 0;
+          if (!pendingDoubleBlink && Math.random() < 0.26) {
+            pendingDoubleBlink = true;
+            nextBlinkDelay = 0.11;
+          } else {
+            pendingDoubleBlink = false;
+            nextBlinkDelay = 1.05 + Math.random() * 1.55;
+          }
         } else {
-          blinkScale = 1 - 0.9 * Math.sin(progress * Math.PI);
+          blinkScale = 1 - 0.92 * Math.sin(progress * Math.PI);
         }
       } else {
         blinkScale = 1;
@@ -334,8 +404,8 @@ export const RobotCanvas: React.FC<RobotCanvasProps> = ({ reducedMotion = false 
         prevMode: prevFaceMode,
         transitionAlpha: faceTransitionAlpha,
         blinkScale,
-        gazeX: smoothPointerX,
-        gazeY: smoothPointerY,
+        gazeX: THREE.MathUtils.clamp(smoothPointerX + idleGazeX * idleBlend, -1, 1),
+        gazeY: THREE.MathUtils.clamp(smoothPointerY + idleGazeY * idleBlend, -1, 1),
       });
 
       renderer.render(scene, camera);
