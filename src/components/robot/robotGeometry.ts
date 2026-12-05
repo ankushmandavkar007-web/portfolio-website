@@ -50,7 +50,7 @@ function createRoundedRectHole(width: number, height: number, radius: number): T
 
   const path = new THREE.Path();
   path.moveTo(x + r, y);
-  path.lineTo(x, y + r);
+  path.quadraticCurveTo(x, y, x, y + r);
   path.lineTo(x, y + height - r);
   path.quadraticCurveTo(x, y + height, x + r, y + height);
   path.lineTo(x + width - r, y + height);
