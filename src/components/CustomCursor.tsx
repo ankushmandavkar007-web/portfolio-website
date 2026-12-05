@@ -62,8 +62,8 @@ export const CustomCursor: React.FC = () => {
       }}
       animate={{
         scale: isHoveringInteractive ? 1.55 : 1,
-        borderColor: isHoveringInteractive ? 'rgba(255, 84, 22, 0.75)' : 'rgba(14, 14, 16, 0.25)',
-        backgroundColor: isHoveringInteractive ? 'rgba(255, 84, 22, 0.08)' : 'transparent',
+        borderColor: isHoveringInteractive ? 'rgba(227, 90, 0, 0.9)' : 'rgba(31, 22, 16, 0.36)',
+        backgroundColor: isHoveringInteractive ? 'rgba(251, 161, 126, 0.2)' : 'transparent',
       }}
       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
       className="pointer-events-none fixed top-0 left-0 z-50 h-7 w-7 rounded-full border will-change-transform"

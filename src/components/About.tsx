@@ -7,19 +7,19 @@ export const About: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="about" className="border-b border-zinc-900/10 bg-[#F8F8F6] py-20 lg:py-28">
-      <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Editorial Index Column */}
-          <div className="lg:col-span-5">
+    <section id="about" className="border-b border-[#E35A00]/20 bg-transparent py-20 lg:py-28">
+      <div className="mx-auto max-w-[1480px] px-6 lg:px-10">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* LEFT COLUMN: Editorial Index & Core Profile Facts */}
+          <div className="rounded-3xl border border-[#E35A00]/25 bg-[#FDF7E7]/95 p-6 shadow-sm sm:p-8 lg:col-span-4">
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="flex items-center gap-3 text-xs font-medium text-zinc-500"
+              className="flex items-center gap-3 text-xs font-medium text-[#5C4534]"
             >
-              <span className="font-mono text-[#FF5416]">01.</span>
+              <span className="font-mono font-bold text-[#E35A00]">01.</span>
               <span>About Me</span>
             </motion.div>
 
@@ -29,10 +29,10 @@ export const About: React.FC = () => {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
               style={{ textWrap: 'balance' }}
-              className="mt-4 text-3xl font-bold leading-[1.12] tracking-tight text-[#0E0E10] md:text-4xl"
+              className="mt-4 text-2xl font-bold leading-[1.14] tracking-tight text-[#1F1610] md:text-3xl"
             >
               Bridging engineering fundamentals with{' '}
-              <span className="font-serif font-medium italic text-[#FF5416]">
+              <span className="font-serif font-medium italic text-[#E35A00]">
                 thoughtful user experience.
               </span>
             </motion.h2>
@@ -42,58 +42,61 @@ export const About: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-5 text-base leading-relaxed text-zinc-600"
+              className="mt-4 text-sm leading-relaxed text-[#4A372B] md:text-[15px]"
             >
               I am an Information Technology undergraduate focused on writing structured, maintainable
               code while designing digital interfaces that remain clear and effortless to navigate.
             </motion.p>
 
-            {/* Clean unboxed profile facts separated by hairline dividers */}
+            {/* Profile facts separated by hairline dividers */}
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-8 divide-y divide-zinc-900/10 border-y border-zinc-900/10 text-sm"
+              className="mt-7 divide-y divide-[#1F1610]/12 border-y border-[#1F1610]/12 text-xs sm:text-sm"
             >
               <motion.div
                 whileHover={shouldReduceMotion ? undefined : { x: 4 }}
                 transition={{ duration: 0.16 }}
-                className="flex items-center justify-between py-3.5"
+                className="flex items-center justify-between gap-2 py-3.5"
               >
-                <span className="flex items-center gap-2 text-zinc-500">
-                  <MapPin className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
+                <span className="flex items-center gap-2 text-[#5C4534]">
+                  <MapPin className="h-4 w-4 text-[#E35A00]" aria-hidden="true" />
                   Location
                 </span>
-                <span className="font-medium text-[#0E0E10]">{PROFILE.location}</span>
+                <span className="text-right font-semibold text-[#1F1610]">{PROFILE.location}</span>
               </motion.div>
               <motion.div
                 whileHover={shouldReduceMotion ? undefined : { x: 4 }}
                 transition={{ duration: 0.16 }}
-                className="flex items-center justify-between py-3.5"
+                className="flex items-center justify-between gap-2 py-3.5"
               >
-                <span className="flex items-center gap-2 text-zinc-500">
-                  <GraduationCap className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
+                <span className="flex items-center gap-2 text-[#5C4534]">
+                  <GraduationCap className="h-4 w-4 text-[#F69100]" aria-hidden="true" />
                   Degree
                 </span>
-                <span className="font-medium text-[#0E0E10]">B.Sc. IT (2024 – 2027)</span>
+                <span className="text-right font-semibold text-[#1F1610]">B.Sc. IT (2024 – 2027)</span>
               </motion.div>
               <motion.div
                 whileHover={shouldReduceMotion ? undefined : { x: 4 }}
                 transition={{ duration: 0.16 }}
-                className="flex items-center justify-between py-3.5"
+                className="flex items-center justify-between gap-2 py-3.5"
               >
-                <span className="flex items-center gap-2 text-zinc-500">
-                  <Compass className="h-4 w-4 text-[#FF5416]" aria-hidden="true" />
+                <span className="flex items-center gap-2 text-[#5C4534]">
+                  <Compass className="h-4 w-4 text-[#E35A00]" aria-hidden="true" />
                   Target Role
                 </span>
-                <span className="font-medium text-[#0E0E10]">Software Developer Intern</span>
+                <span className="text-right font-semibold text-[#1F1610]">Software Developer Intern</span>
               </motion.div>
             </motion.div>
           </div>
 
-          {/* Right Structured Chapters with staggered whileInView fade & slide-up */}
-          <div className="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-7">
+          {/* CENTER CORRIDOR */}
+          <div aria-hidden="true" className="hidden min-h-[420px] lg:col-span-4 lg:block" />
+
+          {/* RIGHT COLUMN: Structured Chapters */}
+          <div className="grid grid-cols-1 gap-4 lg:col-span-4">
             {ABOUT_CHAPTERS.map((chapter, idx) => (
               <motion.article
                 key={chapter.index}
@@ -102,30 +105,25 @@ export const About: React.FC = () => {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{
                   duration: 0.5,
-                  delay: idx * 0.09,
+                  delay: idx * 0.08,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="group relative pt-5"
+                className={`group relative rounded-2xl border p-5 shadow-sm transition-colors duration-200 hover:border-[#E35A00] ${
+                  idx === 0
+                    ? 'border-[#E35A00]/30 bg-[#FBA17E]/45'
+                    : 'border-[#E35A00]/20 bg-[#FDF7E7]/94'
+                }`}
               >
-                <motion.div
-                  aria-hidden="true"
-                  initial={shouldReduceMotion ? false : { scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{
-                    duration: 0.65,
-                    delay: idx * 0.09,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="absolute top-0 left-0 right-0 h-px origin-left bg-zinc-900/15 transition-colors duration-200 group-hover:bg-[#FF5416]"
-                />
-                <span className="font-mono text-xs font-medium text-[#FF5416]">
-                  {chapter.index}
-                </span>
-                <h3 className="mt-2 text-lg font-semibold tracking-tight text-[#0E0E10]">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-[#E35A00]">
+                    {chapter.index}
+                  </span>
+                  <span className="h-px w-10 bg-[#E35A00]/30 transition-colors group-hover:bg-[#E35A00]" />
+                </div>
+                <h3 className="mt-2 text-base font-semibold tracking-tight text-[#1F1610]">
                   {chapter.heading}
                 </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 md:text-[15px]">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#4A372B]">
                   {chapter.body}
                 </p>
               </motion.article>
