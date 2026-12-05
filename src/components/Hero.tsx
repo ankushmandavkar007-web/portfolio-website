@@ -47,7 +47,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
       className="relative border-b border-[#E35A00]/20 bg-transparent pt-8 pb-16 md:pt-12 lg:min-h-[calc(100vh-4rem)] lg:py-16"
     >
       <div className="mx-auto max-w-[1480px] px-6 lg:px-10">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-5 xl:gap-8">
           {/* LEFT COLUMN: Identity, Headline, Summary & CTAs */}
           <div className="rounded-3xl border border-[#E35A00]/25 bg-[#FDF7E7]/94 p-6 shadow-sm sm:p-8 lg:col-span-4 lg:bg-[#FDF7E7]/88 lg:p-7">
             <motion.div
@@ -178,14 +178,14 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
           {/* CENTER CORRIDOR: Open Window for Background 3D Subject */}
           <div aria-hidden="true" className="hidden min-h-[480px] lg:col-span-4 lg:block" />
 
-          {/* RIGHT COLUMN: Portrait, Stack Highlights & Key Facts */}
+          {/* RIGHT COLUMN: Editorial Portrait Split Card, Stack Highlights & Key Facts */}
           <div
             ref={stageRef}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
-            className="flex flex-col gap-5 lg:col-span-4 lg:items-end"
+            className="flex flex-col gap-5 lg:col-span-4"
           >
-            {/* Interactive Portrait Frame */}
+            {/* Editorial Split Portrait Card */}
             <motion.div
               style={
                 shouldReduceMotion
@@ -199,31 +199,48 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              className="relative h-[300px] w-full overflow-hidden rounded-3xl border-2 border-[#FBA17E] bg-[#FDF7E7] shadow-[0_24px_48px_-20px_rgba(31,22,16,0.22)] sm:h-[340px] lg:max-w-[360px]"
+              className="grid w-full grid-cols-1 overflow-hidden rounded-3xl border border-[#E35A00]/25 bg-[#FDF7E7] shadow-[0_24px_48px_-20px_rgba(31,22,16,0.2)] sm:grid-cols-[1.12fr_0.88fr]"
             >
-              {!imgError ? (
-                <img
-                  src={PROFILE.photoUrl}
-                  alt="Portrait of Ankush Mandavkar, Software Engineer and UI/UX Designer"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                  className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#1F1610] to-[#3B281B] p-8 text-center text-[#FFFDF9]">
-                  <span className="font-serif text-3xl italic text-[#FBA17E]">AM</span>
-                  <span className="mt-2 text-sm text-[#F8E9C2]">{PROFILE.name}</span>
-                </div>
-              )}
+              {/* Left Typography & Location Split */}
+              <div className="flex flex-col justify-between gap-4 border-b border-[#E35A00]/15 bg-[#FDF7E7] p-4 sm:border-r sm:border-b-0 sm:p-5">
+                <h2 className="text-[clamp(1.45rem,1.85vw,2.05rem)] font-bold leading-[0.95] tracking-[-0.04em] text-[#1F1610]">
+                  <span className="block">Ankush</span>
+                  <span className="block">Mandavkar</span>
+                </h2>
 
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1F1610]/90 via-[#1F1610]/45 to-transparent p-5 pt-14 text-[#FFFDF9]">
-                <p className="text-xs font-medium text-[#FBA17E]">{PROFILE.seekingRole}</p>
-                <p className="mt-0.5 text-sm font-semibold tracking-tight">{PROFILE.name}</p>
+                <div className="grid grid-cols-2 gap-3 text-[11px] font-bold leading-snug text-[#1F1610] xl:text-xs">
+                  <div>
+                    <span className="block">Software</span>
+                    <span className="block text-[#E35A00]">Developer</span>
+                  </div>
+                  <div>
+                    <span className="block">Based in</span>
+                    <span className="block text-[#5C4534]">Mumbai</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Clean Compact Portrait */}
+              <div className="relative h-[200px] w-full overflow-hidden bg-[#F8E9C2] sm:h-[185px] xl:h-[205px]">
+                {!imgError ? (
+                  <img
+                    src={PROFILE.photoUrl}
+                    alt="Portrait of Ankush Mandavkar, Software Engineer and UI/UX Designer"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="h-full w-full object-cover object-[50%_18%] transition-transform duration-700 hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#1F1610] to-[#3B281B] p-6 text-center text-[#FFFDF9]">
+                    <span className="font-serif text-3xl italic text-[#FBA17E]">AM</span>
+                    <span className="mt-2 text-sm text-[#F8E9C2]">{PROFILE.name}</span>
+                  </div>
+                )}
               </div>
             </motion.div>
 
             {/* Compact Capability Summary Cards */}
-            <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-[360px]">
+            <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -260,7 +277,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResumePreview }) => {
             </div>
 
             {/* Key Facts 2x2 Grid */}
-            <div className="grid w-full grid-cols-2 gap-3 rounded-2xl border border-[#E35A00]/25 bg-[#FDF7E7]/95 p-4 shadow-sm lg:max-w-[360px]">
+            <div className="grid w-full grid-cols-2 gap-3 rounded-2xl border border-[#E35A00]/25 bg-[#FDF7E7]/95 p-4 shadow-sm">
               {HERO_METRICS.map((item, idx) => (
                 <motion.div
                   key={item.label}

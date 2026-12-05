@@ -175,8 +175,8 @@ export function renderRobotFace(
     ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
     ctx.shadowBlur = 18;
 
-    const offsetX = gazeX * 22;
-    const offsetY = gazeY * 14;
+    const offsetX = gazeX * 28;
+    const offsetY = gazeY * 18;
 
     if (layerMode === 'eyes') {
       const leftX = 196 + offsetX;

@@ -187,8 +187,8 @@ export const RobotCanvas: React.FC<RobotCanvasProps> = ({ reducedMotion = false 
     let faceTransitionAlpha = 1;
 
     const handlePointerMove = (e: PointerEvent) => {
-      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-      const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+      const nx = ((e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1) * 1.18;
+      const ny = ((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1) * 1.18;
       targetPointerX = THREE.MathUtils.clamp(nx, -1, 1);
       targetPointerY = THREE.MathUtils.clamp(ny, -1, 1);
     };
@@ -242,8 +242,8 @@ export const RobotCanvas: React.FC<RobotCanvasProps> = ({ reducedMotion = false 
       const elapsed = clock.getElapsedTime();
       const isReduced = reducedMotionRef.current;
 
-      // 1. Smooth pointer tracking
-      const pointerLambda = isReduced ? 2.5 : 4.2;
+      // 1. Snappy, high-sensitivity pointer tracking
+      const pointerLambda = isReduced ? 4.5 : 16.0;
       smoothPointerX = THREE.MathUtils.damp(smoothPointerX, targetPointerX, pointerLambda, delta);
       smoothPointerY = THREE.MathUtils.damp(smoothPointerY, targetPointerY, pointerLambda, delta);
 
@@ -270,8 +270,8 @@ export const RobotCanvas: React.FC<RobotCanvasProps> = ({ reducedMotion = false 
       const zMultiplier = isCompact ? 1.25 : 1.0;
 
       camera.position.set(
-        smoothPointerX * 0.25,
-        pose.y - smoothPointerY * 0.1,
+        smoothPointerX * 0.34,
+        pose.y - smoothPointerY * 0.14,
         pose.z * zMultiplier
       );
       _lookAt.set(0, pose.lookAtY, 0);
@@ -284,10 +284,10 @@ export const RobotCanvas: React.FC<RobotCanvasProps> = ({ reducedMotion = false 
       const headSwayRoll = Math.sin(elapsed * 0.7) * 0.02 * idleScale;
 
       rig.bodyGroup.position.y = bodyBob;
-      rig.bodyGroup.rotation.y = pose.bodyYaw + smoothPointerX * 0.16;
+      rig.bodyGroup.rotation.y = pose.bodyYaw + smoothPointerX * 0.24;
 
-      rig.headGroup.rotation.y = pose.headYaw + smoothPointerX * 0.5;
-      rig.headGroup.rotation.x = pose.headPitch + smoothPointerY * 0.2 + headSwayPitch;
+      rig.headGroup.rotation.y = pose.headYaw + smoothPointerX * 0.68;
+      rig.headGroup.rotation.x = pose.headPitch + smoothPointerY * 0.3 + headSwayPitch;
       rig.headGroup.rotation.z = pose.headRoll + headSwayRoll;
 
       rig.leftArmGroup.rotation.x = Math.sin(elapsed * 1.4 - 1) * 0.05 * idleScale;
